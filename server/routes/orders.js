@@ -89,6 +89,7 @@ router.post(
   '/',
   validate(schemas.createOrder),
   asyncHandler(async (req, res) => {
+    // eslint-disable-next-line no-unused-vars
     const { shippingAddressId, paymentMethod, notes, couponCode } = req.body;
 
     // Get user's cart items with product details
@@ -213,6 +214,17 @@ router.post(
         items: orderItems,
       })
       .catch((err) => console.error('[NOTIFICATION] Order confirmation failed:', err.message));
+
+    // Send payment pending notification (transaction awaiting completion)
+    notificationService
+      .notifyPaymentUpdate({
+        userId: req.user.id,
+        orderId: order.id,
+        orderNumber,
+        amount: total,
+        status: 'pending',
+      })
+      .catch((err) => console.error('[NOTIFICATION] Payment pending notify failed:', err.message));
 
     res.status(201).json({
       order,

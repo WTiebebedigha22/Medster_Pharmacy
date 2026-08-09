@@ -164,6 +164,10 @@
 .item__icon--order_cancellation { background: #e74c3c; }
 .item__icon--return_warning { background: #f39c12; }
 .item__icon--email { background: #607d8b; }
+.item__icon--payment_update { background: #8e24aa; }
+.item__icon--prescription_update { background: #00acc1; }
+.item__icon--system { background: #546e7a; }
+.item__icon--general { background: #78909c; }
 
 .item__content {
   flex: 1;

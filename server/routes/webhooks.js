@@ -43,16 +43,15 @@ router.post(
         .select()
         .single();
 
-      if (order) {
+if (order) {
         // Send payment success notification (in-app + email)
         notificationService
-          .createNotification({
+          .notifyPaymentUpdate({
             userId: order.user_id,
-            type: 'payment_update',
-            title: 'Payment Successful ✅',
-            message: `Your payment of ${parseFloat(order.total || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} for order ${order.order_number} has been received. Your order is now being processed.`,
-            data: { orderId: order.id, orderNumber: order.order_number, status: 'paid' },
-            channel: 'both',
+            orderId: order.id,
+            orderNumber: order.order_number,
+            amount: order.total,
+            status: 'success',
           })
           .catch((err) => console.error('[NOTIFICATION] Payment success notify failed:', err.message));
 
@@ -118,7 +117,14 @@ router.post(
       }
     }
 
-    if (result.event === 'payment.failed') {
+if (result.event === 'payment.failed') {
+      // Fetch order before updating so we can notify the user
+      const { data: failedOrder } = await supabase
+        .from('orders')
+        .select('id, user_id, order_number, total')
+        .eq('paystack_reference', result.reference)
+        .single();
+
       await supabase
         .from('orders')
         .update({ status: 'cancelled' })
@@ -131,6 +137,19 @@ router.post(
           gateway_response: event.data,
         })
         .eq('paystack_reference', result.reference);
+
+      // Send payment failed notification (in-app + email)
+      if (failedOrder) {
+        notificationService
+          .notifyPaymentUpdate({
+            userId: failedOrder.user_id,
+            orderId: failedOrder.id,
+            orderNumber: failedOrder.order_number,
+            amount: failedOrder.total,
+            status: 'failed',
+          })
+          .catch((err) => console.error('[NOTIFICATION] Payment failed notify error:', err.message));
+      }
     }
 
     res.json({ status: 'received' });

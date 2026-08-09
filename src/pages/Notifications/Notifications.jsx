@@ -11,6 +11,9 @@ import {
   faRotateLeft,
   faEnvelope,
   faCheckCircle,
+  faCreditCard,
+  faStethoscope,
+  faInfoCircle,
 } from '@fortawesome/free-solid-svg-icons';
 import { useNotifications } from '../../context/NotificationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -22,7 +25,10 @@ const TYPE_ICONS = {
   delivery_notice: faTruck,
   order_cancellation: faBan,
   return_warning: faRotateLeft,
-  email: faEnvelope,
+  payment_update: faCreditCard,
+  prescription_update: faStethoscope,
+  system: faInfoCircle,
+  general: faEnvelope,
 };
 
 const TYPE_LABELS = {
@@ -31,17 +37,21 @@ const TYPE_LABELS = {
   delivery_notice: 'Delivery Updates',
   order_cancellation: 'Order Cancelled',
   return_warning: 'Return Reminders',
-  email: 'Emails',
+  payment_update: 'Payments',
+  prescription_update: 'Prescriptions',
+  system: 'System',
+  general: 'General',
 };
 
 const FILTERS = [
   { key: 'all', label: 'All' },
+  { key: 'payment_update', label: 'Payments' },
   { key: 'order_confirmation', label: 'Order Confirmed' },
   { key: 'delivery_notice', label: 'Delivery' },
   { key: 'order_cancellation', label: 'Cancellations' },
   { key: 'return_warning', label: 'Returns' },
+  { key: 'prescription_update', label: 'Prescriptions' },
   { key: 'promotion', label: 'Promotions' },
-  { key: 'email', label: 'Emails' },
 ];
 
 function formatDate(dateStr) {

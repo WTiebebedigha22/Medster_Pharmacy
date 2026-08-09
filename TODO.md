@@ -17,3 +17,9 @@
 - [x] 13. Wire NotificationProvider in main.jsx and routes in App.jsx
 - [x] 14. Admin endpoint for promotion broadcast (`/api/admin/notifications/broadcast`)
 - [x] 15. Build verification
+- [x] 16. Added `notifyPaymentUpdate` helper (pending/success/failed)
+- [x] 17. Wired payment pending notification on order creation
+- [x] 18. Wired payment success + failed notifications in webhook
+- [x] 19. Wired prescription approved/rejected notifications
+- [x] 20. Notifications page shows ALL types (payments, orders, delivery, cancellations, returns, prescriptions, promotions, system, general)
+- [x] 21. NotificationBell + page icons/styles for all notification types

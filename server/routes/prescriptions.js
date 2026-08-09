@@ -5,6 +5,7 @@ import crypto from 'crypto';
 import { authenticate, requireRole } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { supabase } from '../db/supabase.js';
+import notificationService from '../services/notificationService.js';
 
 // File upload configuration
 const storage = multer.diskStorage({
@@ -203,9 +204,23 @@ router.put(
       .select()
       .single();
 
-    if (error || !prescription) {
+if (error || !prescription) {
       return res.status(404).json({ message: 'Prescription not found' });
     }
+
+    // Send prescription status notification (in-app + email)
+    notificationService
+      .createNotification({
+        userId: prescription.user_id,
+        type: 'prescription_update',
+        title: status === 'approved' ? 'Prescription Approved ✅' : 'Prescription Rejected ❌',
+        message: status === 'approved'
+          ? 'Your prescription has been approved. You can now proceed with your order.'
+          : `Your prescription was not approved.${rejectionReason ? ` Reason: ${rejectionReason}` : ''}`,
+        data: { prescriptionId: prescription.id, status, rejectionReason },
+        channel: 'both',
+      })
+      .catch((err) => console.error('[NOTIFICATION] Prescription update failed:', err.message));
 
     res.json({ prescription });
   })

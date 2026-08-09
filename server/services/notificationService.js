@@ -206,6 +206,49 @@ export async function notifyReturnWarning({ userId, orderId, orderNumber, return
 }
 
 /**
+ * Send a payment status update notification (in-app + email).
+ * @param {string} status - 'pending' | 'success' | 'failed'
+ */
+export async function notifyPaymentUpdate({ userId, orderId, orderNumber, amount, status }) {
+  const user = await getUserEmail(userId);
+  const labels = {
+    pending: {
+      title: 'Payment Pending ⏳',
+      message: `Your payment of ${formatMoney(amount)} for order ${orderNumber} is pending. Please complete the transaction to confirm your order.`,
+    },
+    success: {
+      title: 'Payment Successful ✅',
+      message: `Your payment of ${formatMoney(amount)} for order ${orderNumber} has been received. Your order is now being processed.`,
+    },
+    failed: {
+      title: 'Payment Failed ❌',
+      message: `Your payment of ${formatMoney(amount)} for order ${orderNumber} could not be completed. Please try again or use a different payment method.`,
+    },
+  };
+
+  const { title, message } = labels[status] || labels.pending;
+
+  return createNotification({
+    userId,
+    type: 'payment_update',
+    title,
+    message,
+    data: { orderId, orderNumber, amount, status },
+    channel: 'both',
+    email: user
+      ? {
+          to: user.email,
+          subject: `${title} | Order ${orderNumber}`,
+          title,
+          body: `Hi ${user.full_name || 'there'},<br/><br/>${message}<br/><br/>Order Number: <strong>${orderNumber}</strong>`,
+          ctaText: 'View My Order',
+          ctaUrl: `${process.env.APP_URL || 'http://localhost:5173'}/orders`,
+        }
+      : null,
+  });
+}
+
+/**
  * Send a promotional notification (in-app + email).
  */
 export async function notifyPromotion({ userId, title, message, data = {}, sendEmail = true }) {
@@ -237,4 +280,5 @@ export default {
   notifyOrderCancellation,
   notifyReturnWarning,
   notifyPromotion,
+  notifyPaymentUpdate,
 };
