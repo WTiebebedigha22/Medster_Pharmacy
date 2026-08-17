@@ -56,7 +56,7 @@ const NavBar = () => {
                 {/* LOGO */}
                 <div className={styles["navbar__logo"]}>
                     <NavLink to="/">
-                        <img src="/images/logo.png" alt="Medster Pharmacy Logo" />
+                        <img src="/Logo.png" alt="Medster Pharmacy Logo" />
                         Medster Pharmacy
                     </NavLink>
                 </div>
