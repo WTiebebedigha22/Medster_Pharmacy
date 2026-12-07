@@ -23,3 +23,5 @@
 - [x] 19. Wired prescription approved/rejected notifications
 - [x] 20. Notifications page shows ALL types (payments, orders, delivery, cancellations, returns, prescriptions, promotions, system, general)
 - [x] 21. NotificationBell + page icons/styles for all notification types
+
+optimize functionality and seo support 
